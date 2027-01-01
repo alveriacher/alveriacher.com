@@ -252,9 +252,7 @@ body[data-scene="hello"] .hero__cue { opacity: 1; visibility: visible; transitio
 }
 
 .case--diag { color: var(--white); background: #8ea0c0; }
-.case--sit { background: var(--white); }
-.case--sit .case__title { color: #000000; }
-.case--sit .case__desc { color: var(--grey-dark); }
+.case--sit { color: var(--white); background: #c9381f; } /* red/orange artwork, white type (Figma 95:20741, Jan 2027) */
 /* hover cue */
 .case__cta {
   position: absolute; left: calc(120 * var(--u)); top: calc(640 * var(--u));
@@ -356,7 +354,8 @@ body[data-scene="hello"] .hero__cue { opacity: 1; visibility: visible; transitio
     background: rgba(255,255,255,.2);
     -webkit-backdrop-filter: blur(50px); backdrop-filter: blur(50px);
   }
-  .case--sit .case__body { background: rgba(255,255,255,.3); }
+  .case--sit .case__body { background: rgba(218,41,28,.24); } /* SIT red glass (Figma 100:421) */
+  .case--sit .case__desc { color: var(--white); }
   .case__title, .case__desc, .case__cta { position: static; }
   .case__title { font-size: 42px; line-height: 1.1; white-space: normal; }
   .case__desc { width: auto; min-width: 0; font-size: 15px; line-height: 1.4; }
