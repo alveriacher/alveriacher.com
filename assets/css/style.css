@@ -327,6 +327,7 @@ body[data-scene="hello"] .hero__cue { opacity: 1; visibility: visible; transitio
   .hero__name span:nth-child(2) { padding-left: 20%; }
   .hero__name span:nth-child(3) { padding-left: 36%; }
   .hero__foot { bottom: 21px; padding: 0 20px; font-size: 10px; flex-direction: column; gap: 4px; }
+  .hero__foot p:last-child { padding-right: 28px; } /* keeps the AI note clear of the scroll arrow */
   .hero__cue { left: auto; right: 14px; transform: none; bottom: 21px; height: 15px; padding: 0 6px; font-size: 10px; }
 
   /* About + Skills on phones: centred between nav and footer, 20px side margins */
