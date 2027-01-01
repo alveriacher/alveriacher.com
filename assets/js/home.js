@@ -1,4 +1,4 @@
-// Homepage: four "scenes" (Hello → About → Skills → Contact card) in one fixed screen.
+// Homepage: five "scenes" (Hello → Selected work → About → Skills → Contact card) in one fixed screen.
 // The page itself never scrolls. Wheel / trackpad, finger swipes and keys are read
 // directly: each gesture moves one scene in the direction of the gesture, straight
 // away, and the text swaps with a quick line-by-line rise + fade.
@@ -7,7 +7,9 @@
   if (!scenes.length) return;
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const OUT_MS = reduce ? 0 : 180;    // old text fades out, then the new text rises in
+  const OUT_MS = reduce ? 0 : 220;    // old text fades out, then the new text rises in
+  const MIN_GAP = reduce ? 250 : 850; // a short rest after each move, so a flick can't race past a screen
+  let lastMove = -1e9;
 
   scenes.forEach(s => s.querySelectorAll('.scene-line').forEach((el, i) => el.style.setProperty('--i', i)));
   document.body.classList.add('scenes-ready');
@@ -48,6 +50,47 @@
     return true;
   }
 
+  // Selected work (one tall board): each gesture moves down the board a step; pieces close in
+  // as they come into view and stay. At either end the next gesture moves to the next / previous screen.
+  const vb = (() => {
+    const scene = scenes[byName('works-v')], board = scene && scene.querySelector('.vboard');
+    if (!board) return null;
+    const pieces = [...board.querySelectorAll('.vp')];
+    let k = 0, steps = [0], view = 982, mob = false;
+    // the board scales with the screen width, so measure how much of it fits in the screen (design px).
+    // Desktop: her 1512 x 1830 board in three steps. Phones: a 390-wide two-column stack, about 3/4 of a screen per swipe.
+    const measure = () => {
+      mob = innerWidth <= 820;
+      const W = mob ? 390 : 1512, H = mob ? +board.dataset.mh : 1830;
+      const s = board.offsetWidth / W || 1; view = innerHeight / s;
+      const max = Math.max(0, H - view);
+      if (!mob) steps = max > 0 ? [0, max / 2, max] : [0];
+      else { steps = [0]; const st = view * .72; for (let y = st; y < max - st * .25; y += st) steps.push(y); if (max > 0) steps.push(max); }
+      k = Math.min(k, steps.length - 1);
+    };
+    addEventListener('resize', () => { measure(); if (cur === byName('works-v')) set(); });
+    const set = () => {
+      board.style.setProperty('--off', steps[k]);
+      const bottom = steps[k] + view;
+      pieces.forEach(p => { if (parseFloat(p.style.getPropertyValue(mob ? '--my' : '--y')) < bottom - (mob ? 40 : 90)) p.classList.add('is-in'); });
+    };
+    return {
+      idx: byName('works-v'),
+      step(dir) { const n = k + dir; if (n < 0 || n >= steps.length) return false; k = n; set(); return true; },
+      enter(dir) { measure(); k = dir < 0 ? steps.length - 1 : 0; pieces.forEach(p => p.classList.remove('is-in')); board.style.setProperty('--off', steps[k]);
+                   requestAnimationFrame(() => requestAnimationFrame(set)); }
+    };
+  })();
+  // one gesture: step inside the board if it can, otherwise one scene
+  function go(dir) {
+    const now = performance.now();
+    if (now - lastMove < MIN_GAP) return;
+    lastMove = now;
+    if (vb && cur === vb.idx && vb.step(dir)) return;
+    const from = cur;
+    if (show(cur + dir) && vb && cur === vb.idx && from !== cur) vb.enter(dir);
+  }
+
   const panelOpen = () => { const c = document.querySelector('.contact'); return c && !c.hidden; };
 
   // ---- wheel / trackpad: one scene per gesture, in the gesture's direction ----
@@ -71,7 +114,7 @@
     if (gap > 110 || Math.sign(W.acc) !== dir) W.acc = 0;
     W.acc += dy;
     if (Math.abs(W.acc) >= 25) {
-      show(cur + dir);
+      go(dir);
       Object.assign(W, { locked: true, dir, at: now, min: abs, acc: 0 });
     }
   }, { passive: false });
@@ -80,7 +123,7 @@
   // (text can't be selected on this screen, so a drag that starts on a paragraph
   // is never taken over by iOS text selection)
   const T = { y: 0, last: 0, t: 0, done: true };
-  const fire = dy => { T.done = true; show(cur + Math.sign(dy)); };
+  const fire = dy => { T.done = true; go(Math.sign(dy)); };
   addEventListener('touchstart', e => {
     if (panelOpen() || e.touches.length > 1) { T.done = true; return; }
     T.y = T.last = e.touches[0].clientY; T.t = performance.now(); T.done = false;
@@ -98,7 +141,7 @@
     const t = e.changedTouches && e.changedTouches[0];
     const dy = T.y - (t ? t.clientY : T.last), dt = performance.now() - T.t;
     T.done = true;
-    if (Math.abs(dy) >= 10 && Math.abs(dy) / dt > 0.15) show(cur + Math.sign(dy)); // quick flick
+    if (Math.abs(dy) >= 10 && Math.abs(dy) / dt > 0.15) go(Math.sign(dy)); // quick flick
   };
   addEventListener('touchend', end);
   addEventListener('touchcancel', end);
@@ -108,9 +151,9 @@
     if (panelOpen() || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
     let n = null;
-    if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) n = cur + 1;
-    else if (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) n = cur - 1;
-    else if (k === 'Home') n = 0;
+    if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) { e.preventDefault(); return go(1); }
+    if (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) { e.preventDefault(); return go(-1); }
+    if (k === 'Home') n = 0;
     else if (k === 'End') n = scenes.length - 1;
     if (n === null) return;
     e.preventDefault();
@@ -119,7 +162,7 @@
 
   // contact scene: "Back to top" and "Copy email"
   document.querySelectorAll('[data-top]').forEach(b => b.addEventListener('click', () => show(0)));
-  document.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => show(cur + 1)));
+  document.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => go(1)));
   document.querySelectorAll('[data-copy-email]').forEach(btn => btn.addEventListener('click', () => {
     const email = 'alveriacher@gmail.com';
     const done = () => { btn.textContent = 'Copied ✓'; setTimeout(() => { btn.textContent = 'Copy email'; }, 2500); };
