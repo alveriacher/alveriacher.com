@@ -25,6 +25,10 @@
         <source media="(max-width: 820px)" srcset="assets/img/home-about-m.webp">
         <img src="assets/img/home-about-1x.webp" srcset="assets/img/home-about-1x.webp 1512w, assets/img/home-about.webp 3024w" sizes="100vw" alt="" decoding="async">
       </picture>
+      <picture class="hero__bg" data-for="skills">
+        <source media="(max-width: 820px)" srcset="assets/img/home-skills-m.webp">
+        <img src="assets/img/home-skills-1x.webp" srcset="assets/img/home-skills-1x.webp 1512w, assets/img/home-skills.webp 3024w" sizes="100vw" alt="" decoding="async">
+      </picture>
       <canvas class="hero__ripple"></canvas>
     </div>
 
@@ -62,16 +66,23 @@
     <!-- Screen 3: About -->
     <section class="hero__scene" data-scene="about" data-theme="dark" id="about" aria-label="About">
       <div class="scene scene--about">
-        <div class="scene__group">
-          <h2 class="scene__title scene-line">About</h2>
-          <p class="scene__lead scene-line">Alveria Cher is a UI/UX designer who turns complex information into intuitive, polished interfaces — across <span class="nw">public-sector</span>, healthcare and enterprise platforms.</p>
-        </div>
-        <p class="scene__note scene-line">9+ years of design experience. Uses AI to move faster on research and prototyping, never at the cost of craft.</p>
+        <h2 class="visually-hidden">About</h2>
+        <p class="abt__intro scene-line">I’m Alveria, a Singapore-based UI/UX designer with over nine years of experience in design, bringing together visual craft and strategic thinking to create intuitive digital experiences.</p>
+        <dl class="abt__rows">
+          <div class="abt__row scene-line">
+            <dt>Background</dt>
+            <dd>My journey began in graphic design, where I spent years working across art direction, branding, e-commerce and digital experiences before naturally transitioning into UI/UX. Since then, I’ve designed across industries including healthcare, education, finance and consumer lifestyle, working with teams to turn complex challenges into clear, accessible experiences.</dd>
+          </div>
+          <div class="abt__row scene-line">
+            <dt>Approach</dt>
+            <dd>I believe good design is as much about how something works as how it looks.<br class="br-desktop"> I enjoy breaking down complex problems, questioning the unnecessary and paying<br class="br-desktop"> attention to the finer details that make an experience feel intentional. I work<br class="br-desktop"> collaboratively, value honest conversations and embrace new ways of working.<br class="br-desktop"> I use AI to move faster in research and prototyping, never at the cost of craft.</dd>
+          </div>
+        </dl>
       </div>
     </section>
 
     <!-- Screen 4: Skills -->
-    <section class="hero__scene" data-scene="skills" id="skills" aria-label="Skills and tools">
+    <section class="hero__scene" data-scene="skills" data-theme="dark" id="skills" aria-label="Skills and tools">
       <div class="scene scene--skills">
         <div class="scene__group">
           <h2 class="scene__title scene-line">What I do</h2>
@@ -111,7 +122,7 @@
 
     <div class="hero__foot">
       <p>UI/UX Designer<span class="muted"> | Senior Graphic Designer</span></p>
-      <p><span class="muted foot-note">Designed in Figma&nbsp;&nbsp;·&nbsp;&nbsp;Built with AI&nbsp;&nbsp;·&nbsp;&nbsp;</span>© 2027</p>
+      <p><span class="muted foot-note">Designed in Figma by Alveria<span class="foot-sep">&nbsp;&nbsp;·&nbsp;&nbsp;</span><br class="br-mobile">Developed with AI&nbsp;&nbsp;·&nbsp;&nbsp;</span>© 2027</p>
     </div>
   </main>
   <script src="assets/js/home.js"></script>
