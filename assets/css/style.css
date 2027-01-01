@@ -379,12 +379,12 @@ body[data-scene="works-v"] .hero__foot { opacity: 0; pointer-events: none; }   /
   body:not([data-scene="hello"]) .hero__foot { opacity: 0; pointer-events: none; } /* phones: footer only on the Hello screen */
   .scene.scene--skills { gap: 28px; top: calc(50% - 159px); transform: none; } /* Figma Homepage-Skills – Mobile 116:361: block at y 263 of 844 */
   /* About on phones (Figma 2033:739): intro from the top, rows stacked label over text */
-  .scene.scene--about { left: 20px; right: 20px; top: clamp(80px, calc(100dvh - 732px), 112px); transform: none; width: auto; gap: 0; }
+  .scene.scene--about { left: 20px; right: 20px; top: clamp(72px, calc(100dvh - 732px), 112px); transform: none; width: auto; gap: 0; }
   .abt__intro { font-size: 27px; } /* she asked for a bigger intro than Figma's 24px */
-  .abt__rows { width: auto; margin-top: clamp(40px, calc(100dvh - 624px), 114px); gap: 28px; } /* Figma sizes; the footer is hidden here on phones, so the intro gap can use the room down to ~24px above the bottom (Figma 114px when it fits) */
+  .abt__rows { width: auto; margin-top: clamp(32px, calc(100dvh - 650px), 114px); gap: clamp(22px, calc(100dvh - 640px), 28px); } /* Figma sizes; the footer is hidden here on phones, so the intro gap can use the room down to ~24px above the bottom (Figma 114px when it fits) */
   .abt__row { grid-template-columns: 1fr; row-gap: 8px; }
   .abt__row dt { font-size: 10px; letter-spacing: 1.7px; }
-  .abt__row dd { font-size: 11px; }
+  .abt__row dd { font-size: 12px; }
   .br-desktop { display: none; }
   .br-mobile { display: inline; }
   .foot-sep { display: none; }
