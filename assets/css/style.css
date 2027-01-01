@@ -378,9 +378,9 @@ body[data-scene="works-v"] .hero__foot { opacity: 0; pointer-events: none; }   /
   .scene { left: 20px; right: 20px; width: auto; top: 50%; transform: translateY(-50%); gap: 24px; }
   .scene--skills { gap: 28px; }
   /* About on phones (Figma 2033:739): intro from the top, rows stacked label over text */
-  .scene.scene--about { left: 20px; right: 20px; top: 112px; transform: none; width: auto; gap: 0; }
-  .abt__intro { font-size: clamp(22px, 6.15vw, 30px); }
-  .abt__rows { margin-top: clamp(28px, calc(100dvh - 730px), 114px); gap: 28px; }
+  .scene.scene--about { left: 20px; right: 20px; top: clamp(84px, 13.3dvh, 112px); transform: none; width: auto; gap: 0; }
+  .abt__intro { font-size: clamp(21px, 6.15vw, 26px); }
+  .abt__rows { width: auto; margin-top: clamp(24px, calc(100dvh - 730px), 114px); gap: clamp(20px, 3.3dvh, 28px); }
   .abt__row { grid-template-columns: 1fr; row-gap: 8px; }
   .abt__row dt { font-size: 10px; }
   .abt__row dd { font-size: 12px; }
@@ -437,11 +437,18 @@ body[data-scene="works-v"] .hero__foot { opacity: 0; pointer-events: none; }   /
   .case__media, .case__cta { transition: none; }
 }
 
-@media (max-width: 820px) and (max-height: 740px) {
-  /* short phones: tighter About so the rows clear the footer */
-  .scene.scene--about { top: 84px; }
-  .abt__intro { font-size: 20px; }
-  .abt__rows { margin-top: 24px; gap: 18px; }
-  .abt__row { row-gap: 6px; }
-  .abt__row dd { font-size: 11px; line-height: 1.45; }
+@media (max-width: 820px) and (max-height: 700px) {
+  /* iPhones in Safari (toolbars take ~180px): a touch tighter so About breathes above the footer */
+  .scene.scene--about { top: 80px; }
+  .abt__intro { font-size: min(22px, 6.15vw); }
+  .abt__rows { gap: 18px; }
+}
+@media (max-width: 820px) and (max-height: 620px) {
+  /* very short phones (iPhone SE in Safari): smaller About so it clears the footer */
+  .scene.scene--about { top: 76px; }
+  .abt__intro { font-size: 18px; }
+  .abt__rows { margin-top: 18px; gap: 14px; }
+  .abt__row { row-gap: 4px; }
+  .abt__row dt { font-size: 9px; }
+  .abt__row dd { font-size: 10.5px; line-height: 1.4; }
 }
