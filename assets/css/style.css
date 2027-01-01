@@ -376,6 +376,7 @@ body[data-scene="works-v"] .hero__foot { opacity: 0; pointer-events: none; }   /
 
   /* About + Skills on phones: centred between nav and footer, 20px side margins */
   .scene { left: 20px; right: 20px; width: auto; top: 50%; transform: translateY(-50%); gap: 24px; }
+  body:not([data-scene="hello"]) .hero__foot { opacity: 0; pointer-events: none; } /* phones: footer only on the Hello screen */
   .scene.scene--skills { gap: 28px; top: calc(50% - 159px); transform: none; } /* Figma Homepage-Skills – Mobile 116:361: block at y 263 of 844 */
   /* About on phones (Figma 2033:739): intro from the top, rows stacked label over text */
   .scene.scene--about { left: 20px; right: 20px; top: clamp(76px, calc(100dvh - 732px), 112px); transform: none; width: auto; gap: 0; }
