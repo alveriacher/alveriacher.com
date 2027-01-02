@@ -1,15 +1,14 @@
-// About screen: water-ripple effect on the background photo, following the mouse.
+// About + What I do screens: water-ripple effect on the background photo.
 // A small WebGL water simulation (height + velocity) runs at low resolution and
-// bends the photo where the ripples are. Desktop (mouse) only; it switches off
-// for touch screens, reduced motion, or browsers without the needed WebGL support,
-// and the plain photo shows instead.
+// bends the photo where the ripples are. Desktop: ripples follow the mouse.
+// Phones / touch screens: a few soft drops fall on their own, slowly and subtly.
+// Off for reduced motion or browsers without the needed WebGL support (the plain photo shows).
 (() => {
   const canvas = document.querySelector('.hero__ripple');
-  const pic = document.querySelector('.hero__bg[data-for="about"] img');
-  if (!canvas || !pic) return;
+  const pics = { about: document.querySelector('.hero__bg[data-for="about"] img'), skills: document.querySelector('.hero__bg[data-for="skills"] img') };
+  if (!canvas || !pics.about || !pics.skills) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  // desktop only: a real mouse/trackpad and a desktop-width screen (phones and tablets get the plain photo)
-  if (!matchMedia('(hover: hover) and (pointer: fine) and (min-width: 821px)').matches) return;
+  const MOUSE = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 821px)').matches; // else: auto drops
 
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, premultipliedAlpha: false });
   if (!gl) return;
@@ -110,12 +109,13 @@
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('fbo');
   }
 
-  // ---- photo texture ----
+  // ---- photo texture (the current screen's photo) ----
   const imgTex = gl.createTexture();
-  let imgW = 0, imgH = 0, imgSrc = '';
+  let imgW = 0, imgH = 0, imgSrc = '', pic = pics.about;
   function loadPhoto() {
     const url = pic.currentSrc || pic.src;
-    if (!url || url === imgSrc || !pic.complete || !pic.naturalWidth) return false;
+    if (!url || !pic.complete || !pic.naturalWidth) return false;
+    if (url === imgSrc) return true;
     imgSrc = url; imgW = pic.naturalWidth; imgH = pic.naturalHeight;
     gl.bindTexture(gl.TEXTURE_2D, imgTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
@@ -173,15 +173,34 @@
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
-  // ---- run only while About is on screen ----
+  // ---- phones: a soft drop every so often, somewhere random (gentler than the mouse) ----
+  let nextAuto = 0;
+  function autoDrop(now) {
+    if (MOUSE || now < nextAuto) return;
+    nextAuto = now + 1400 + Math.random() * 1600;
+    drop(W * (0.15 + Math.random() * 0.7), H * (0.15 + Math.random() * 0.7), DROP_STRENGTH * 0.9);
+  }
+
+  // ---- run only while About or What I do (and Contact, which sits over it) is on screen ----
   let running = false, raf = 0, last = null;
-  const loop = () => { frame(); raf = requestAnimationFrame(loop); };
+  let swapT = 0;
+  const clearSim = () => { swapT = 0; for (let i = 0; i < 2; i++) { gl.bindFramebuffer(gl.FRAMEBUFFER, fbo[i]); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); } };
+  const loop = (now) => { autoDrop(now || performance.now()); frame(); raf = requestAnimationFrame(loop); };
+  const sceneFor = () => { const s = document.body.dataset.scene; return s === 'about' ? 'about' : (s === 'skills' || s === 'contact') ? 'skills' : null; };
   function update() {
-    const on = document.body.dataset.scene === 'about';
-    if (on && !running) {
-      if (!imgW && !loadPhoto()) { pic.addEventListener('load', update, { once: true }); return; }
-      loadPhoto();
-      running = true; canvas.classList.add('is-ready'); loop();
+    const want = sceneFor(), on = !!want;
+    if (on) {
+      const next = pics[want];
+      if (next !== pic && running && canvas.classList.contains('is-ready')) {
+        // switching photo (About <-> What I do): fade the canvas out, swap, fade back in over the crossfading photos
+        canvas.classList.remove('is-ready'); clearTimeout(swapT);
+        swapT = setTimeout(() => { const w = sceneFor(); if (w) pic = pics[w]; clearSim(); update(); }, 520); return;
+      }
+      if (swapT) { if (next !== pic) return; clearTimeout(swapT); swapT = 0; } // a swap is on its way (or no longer needed)
+      pic = next;
+      if (!loadPhoto()) { canvas.classList.remove('is-ready'); pic.addEventListener('load', update, { once: true }); return; }
+      canvas.classList.add('is-ready');
+      if (!running) { running = true; nextAuto = performance.now() + 600; loop(); }
     } else if (!on && running) {
       running = false; cancelAnimationFrame(raf); last = null;
       setTimeout(() => { if (!running) canvas.classList.remove('is-ready'); }, 500);
