@@ -18,10 +18,10 @@
 
   // ---- settings ----
   const SIM_W = 320;            // simulation width (height follows the screen's shape)
-  const DROP_RADIUS = MOUSE ? 22 : 80;  // px on screen (phones: bigger, slower drops so they read on a small screen)
+  const DROP_RADIUS = MOUSE ? 22 : 26;  // px on screen (phones: bigger, slower drops so they read on a small screen)
   const DROP_STRENGTH = 0.013;
-  const DAMPING = MOUSE ? 0.968 : 0.978;        // lower = ripples die out faster (0.968 ≈ gone in under a second)
-  const PERTURB = MOUSE ? 0.021 : 0.034;        // how much the ripples bend the photo
+  const DAMPING = 0.968;        // lower = ripples die out faster (0.968 ≈ gone in under a second)
+  const PERTURB = MOUSE ? 0.021 : 0.026;        // how much the ripples bend the photo
 
   // ---- shaders ----
   const VS = `#version 300 es
@@ -173,12 +173,34 @@
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
-  // ---- phones: a soft drop every so often, somewhere random (gentler than the mouse) ----
-  let nextAuto = 0;
+  // ---- phones: an invisible "finger" glides slowly across the photo, leaving the same trail of
+  // small drops the mouse leaves on desktop; then a 1s pause and a new glide somewhere else ----
+  let glide = null, nextAuto = 0, gLast = null;
+  function trail(x, y) {                 // same drop logic as the mouse
+    let k = DROP_STRENGTH;
+    if (gLast) {
+      const dx = x - gLast[0], dy = y - gLast[1], dist = Math.hypot(dx, dy);
+      k = DROP_STRENGTH * Math.min(1, 30 / Math.max(dist, 1));
+      const n = Math.min(2, Math.floor(dist / (DROP_RADIUS * 1.5)));
+      for (let i = 1; i <= n; i++) drop(gLast[0] + dx * i / (n + 1), gLast[1] + dy * i / (n + 1), k);
+    }
+    if (drops.length < 12) drop(x, y, k);
+    gLast = [x, y];
+  }
   function autoDrop(now) {
-    if (MOUSE || now < nextAuto) return;
-    nextAuto = now + 1000; // one drop, then a 1s pause, looping
-    drop(W * (0.2 + Math.random() * 0.6), H * (0.2 + Math.random() * 0.6), DROP_STRENGTH * 5);
+    if (MOUSE) return;
+    if (!glide) {
+      if (now < nextAuto) return;
+      const a = Math.random() * Math.PI * 2, len = W * (0.35 + Math.random() * 0.25);
+      const cx = W * (0.3 + Math.random() * 0.4), cy = H * (0.25 + Math.random() * 0.5);
+      glide = { t0: now, dur: 1600, x0: cx - Math.cos(a) * len / 2, y0: cy - Math.sin(a) * len / 2, x1: cx + Math.cos(a) * len / 2, y1: cy + Math.sin(a) * len / 2, bend: (Math.random() - .5) * len * .5, a };
+      gLast = null;
+    }
+    const u = Math.min(1, (now - glide.t0) / glide.dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    const arc = Math.sin(e * Math.PI) * glide.bend;   // a gentle curve, not a straight line
+    const x = glide.x0 + (glide.x1 - glide.x0) * e - Math.sin(glide.a) * arc, y = glide.y0 + (glide.y1 - glide.y0) * e + Math.cos(glide.a) * arc;
+    trail(x, y);
+    if (u >= 1) { glide = null; gLast = null; nextAuto = now + 1000; }
   }
 
   // ---- run only while About or What I do (and Contact, which sits over it) is on screen ----
@@ -200,7 +222,7 @@
       pic = next;
       if (!loadPhoto()) { canvas.classList.remove('is-ready'); pic.addEventListener('load', update, { once: true }); return; }
       canvas.classList.add('is-ready');
-      if (!running) { running = true; nextAuto = performance.now() + 600; loop(); }
+      if (!running) { running = true; glide = null; nextAuto = performance.now() + 600; loop(); }
     } else if (!on && running) {
       running = false; cancelAnimationFrame(raf); last = null;
       setTimeout(() => { if (!running) canvas.classList.remove('is-ready'); }, 500);
