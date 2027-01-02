@@ -190,7 +190,7 @@ body.is-dark .hero__foot .muted { color: #e0e0e2; }
 .abt__row { display: grid; grid-template-columns: calc(320 * var(--u)) calc(746 * var(--hu)); } /* text columns keep Figma's line breaks (--hu); the body column starts at 440px like Figma (--u) */
 .abt__row dt { padding-right: 16px; }
 .abt__row dt { font: 600 calc(14 * var(--hu))/var(--lh-caps) var(--sans); letter-spacing: var(--track); text-transform: uppercase; color: #e0e0e2; }
-.abt__row dd { margin: 0; font: 400 calc(18 * var(--hu))/var(--lh-body) var(--sans); letter-spacing: 0; }
+.abt__row dd { margin: 0; font: 400 calc(16 * var(--hu))/var(--lh-body) var(--sans); letter-spacing: 0; } /* Body M */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .scene--skills { top: calc(50% - 228 * var(--hu)); width: calc(840 * var(--hu)); } /* Figma Homepage-Skills-archived 2025:21883: text block at y 263 */
 .nw { white-space: nowrap; }
