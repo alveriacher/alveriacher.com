@@ -24,7 +24,8 @@
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 /* no orphans: the browser balances the last lines of paragraphs (the last two words are also glued with &nbsp; in the HTML for browsers without text-wrap: pretty) */
-p, dd, li, h1, h2 { text-wrap: pretty; }
+p, dd, li { text-wrap: pretty; }
+.scene__lead, .scene__title, .contact__title, .hero__name { text-wrap: wrap; } /* keep the Figma line breaks in the headings and What I do lists */
 body {
   background: var(--white);
   color: var(--black);
