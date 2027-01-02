@@ -18,10 +18,10 @@
 
   // ---- settings ----
   const SIM_W = 320;            // simulation width (height follows the screen's shape)
-  const DROP_RADIUS = MOUSE ? 22 : 46;  // px on screen (phones: bigger, slower drops so they read on a small screen)
+  const DROP_RADIUS = MOUSE ? 22 : 80;  // px on screen (phones: bigger, slower drops so they read on a small screen)
   const DROP_STRENGTH = 0.013;
   const DAMPING = MOUSE ? 0.968 : 0.978;        // lower = ripples die out faster (0.968 ≈ gone in under a second)
-  const PERTURB = 0.021;        // how much the ripples bend the photo
+  const PERTURB = MOUSE ? 0.021 : 0.034;        // how much the ripples bend the photo
 
   // ---- shaders ----
   const VS = `#version 300 es
@@ -177,8 +177,8 @@
   let nextAuto = 0;
   function autoDrop(now) {
     if (MOUSE || now < nextAuto) return;
-    nextAuto = now + 1100 + Math.random() * 1300;
-    drop(W * (0.15 + Math.random() * 0.7), H * (0.15 + Math.random() * 0.7), DROP_STRENGTH * 3.2);
+    nextAuto = now + 1000; // one drop, then a 1s pause, looping
+    drop(W * (0.2 + Math.random() * 0.6), H * (0.2 + Math.random() * 0.6), DROP_STRENGTH * 5);
   }
 
   // ---- run only while About or What I do (and Contact, which sits over it) is on screen ----
