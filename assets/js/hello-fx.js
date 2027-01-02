@@ -1,15 +1,15 @@
-// Hello screen, desktop only: moving the mouse stirs an invisible fluid over the page (option A, RGB fluid):
+// Hello screen: moving the mouse (desktop) stirs an invisible fluid over the page (option A, RGB fluid):
 // the name bends gently (staying black), a soft, wide pastel bloom follows
 // the cursor, then everything settles back to clean black on white. The name keeps its normal
 // HTML entrance; once it has risen in, a WebGL copy drawn from the exact same letter positions
 // takes over, and the HTML comes straight back the moment the screen changes.
-// Phones/tablets, reduced motion, no WebGL2 or no float render targets: the plain HTML name stays.
+// Phones/tablets: an invisible "finger" glides slowly across the name on its own (about 1.6s, then a 1s pause, looping).
+// Reduced motion, no WebGL2 or no float render targets: the plain HTML name stays.
 (() => {
   const scene = document.querySelector('.hero__scene[data-scene="hello"]');
   const name = scene && scene.querySelector('.hero__name');
   if (!name) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;   // mouse-driven, so desktop only
 
   const canvas = document.createElement('canvas');
   canvas.className = 'hello-fx';
@@ -155,8 +155,22 @@
     run(P.show, null, (tex, u) => { gl.uniform2f(u.px, 0, 0); tex('txt', txtTex); tex('v', vel.r.t); tex('dye', dye.r.t);
       gl.uniform1f(u.amt, .00018); });   // gentle bend on the letters
   }
-  function frame() {
+  // phones: a slow, curved glide across the name, then a 1s pause, looping
+  let glide = null, nextGlide = 0;
+  function autoPointer(now) {
+    if (mouseFluid) return;
+    if (!glide) {
+      if (now < nextGlide) { pointer = null; last = null; return; }
+      const dir = Math.random() < .5 ? 1 : -1, y0 = Hh * (0.35 + Math.random() * 0.3), y1 = Hh * (0.35 + Math.random() * 0.3);
+      glide = { t0: now, dur: 1600, x0: dir > 0 ? W * .08 : W * .92, x1: dir > 0 ? W * .92 : W * .08, y0, y1, bend: (Math.random() - .5) * Hh * .2 };
+    }
+    const u = Math.min(1, (now - glide.t0) / glide.dur), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    pointer = [glide.x0 + (glide.x1 - glide.x0) * e, glide.y0 + (glide.y1 - glide.y0) * e + Math.sin(e * Math.PI) * glide.bend];
+    if (u >= 1) { glide = null; nextGlide = now + 1000; }
+  }
+  function frame(now) {
     raf = requestAnimationFrame(frame);
+    autoPointer(now || performance.now());
     if (pointer && last) {
       const dx = pointer[0] - last[0], dy = pointer[1] - last[1];
       if (dx || dy) splat(pointer[0] / W, 1 - pointer[1] / Hh, dx * 2.6, -dy * 2.6);   // a strong stir so the glow spreads out widely
@@ -170,7 +184,7 @@
   function start() {
     if (running || document.body.dataset.scene !== 'hello') return;
     if (!size()) return;
-    t0 = performance.now(); last = null;
+    t0 = performance.now(); last = null; glide = null; nextGlide = t0 + 400;
     running = true;
     frame();
     scene.classList.add('fx-on');
@@ -193,7 +207,8 @@
     document.addEventListener('pointerleave', () => { pointer = null; last = null; });
     addEventListener('blur', () => { pointer = null; last = null; });
   }
-  addEventListener('resize', () => { if (running) { stop(); update(); } });
+  let lastW = innerWidth;   // phones fire resize when the browser bars show/hide: only restart when the width changes
+  addEventListener('resize', () => { if (!mouseFluid && innerWidth === lastW) return; lastW = innerWidth; if (running) { stop(); update(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else update(); });
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); stop(); canvas.remove(); });
   new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ['data-scene'] });
