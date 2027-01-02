@@ -321,7 +321,7 @@ body[data-scene="hello"] .hero__cue { opacity: 1; visibility: visible; transitio
 .contact__close:hover { color: var(--black); }
 .contact__eyebrow { font: 600 12px/1 var(--sans); letter-spacing: var(--track); text-transform: uppercase; color: var(--grey); }
 .contact__title { font: 400 clamp(40px, 6vw, 60px)/var(--lh-head) var(--serif); letter-spacing: -0.02em; text-transform: uppercase; }
-.contact__email { margin-top: 28px; font: 400 18px/var(--lh-body) var(--sans); user-select: all; word-break: break-all; }
+.contact__email { margin-top: 28px; font: 400 16px/var(--lh-body) var(--sans); /* Body M, Figma Contact Panel */ user-select: all; word-break: break-all; }
 .contact__actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
 .contact__btn {
   display: inline-flex; align-items: center; justify-content: center;
