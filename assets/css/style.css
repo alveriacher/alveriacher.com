@@ -23,6 +23,8 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
+/* no orphans: the browser balances the last lines of paragraphs (the last two words are also glued with &nbsp; in the HTML for browsers without text-wrap: pretty) */
+p, dd, li, h1, h2 { text-wrap: pretty; }
 body {
   background: var(--white);
   color: var(--black);
