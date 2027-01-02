@@ -385,6 +385,7 @@ body[data-scene="works-v"] .hero__foot { opacity: 0; pointer-events: none; }   /
   .scene.scene--about { left: 20px; right: 20px; top: clamp(68px, calc(100dvh - 736px), 112px); transform: none; width: auto; gap: 0; }
   .abt__intro { font-size: 27px; } /* she asked for a bigger intro than Figma's 24px */
   .contact__btn, .case__cta, .contact__close { font-size: 10px; } /* mobile caps S */
+  .contact__email { font-size: 14px; } /* Body S on phones, Figma Contact Panel mobile */
   .abt__rows { width: auto; margin-top: clamp(26px, calc(100dvh - 660px), 114px); gap: clamp(22px, calc(100dvh - 640px), 28px); } /* Figma sizes; the footer is hidden here on phones, so the intro gap can use the room down to ~24px above the bottom (Figma 114px when it fits) */
   .abt__row { grid-template-columns: 1fr; row-gap: 8px; }
   .abt__row dt { font-size: 12px; }
